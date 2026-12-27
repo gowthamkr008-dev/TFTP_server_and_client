@@ -1,0 +1,133 @@
+#include "common.h"
+
+extern int pack_no;
+
+static int sent_then_write(server_data *s, packet *p, int block_no)
+{
+
+    packet in;
+
+  for (int i = 0; i < 5; i++)
+  {
+    // p->oper_code =;
+    if (sendto(s->sock_fd, p, sizeof(*p), 0, (struct sockaddr *)&s->sock_addr_in, sizeof(s->sock_addr_in)) < 0)
+    {
+      perror("send to  ");
+      return FAILURE;
+    }
+
+    s->addr_size = sizeof(s->sock_addr_in);
+    while (recvfrom(s->sock_fd, &in, sizeof(in), 0, (struct sockaddr *)&s->sock_addr_in, &s->addr_size) > 0)
+    {
+      if (in.oper_code == ACK && in.ack.rec_pack_no == block_no)
+      {
+        return in.oper_code == SUCCESS ? SUCCESS : FAILURE;
+      }
+    }
+  }
+
+  printf("no replay from server\n");
+  return FAILURE;
+}
+
+void put(server_data *ser, packet *p)
+{
+  p->oper_code = WRQ;
+  p->req_fil.fname;
+  printf("Enter the file name : ");
+  scanf("%s", p->req_fil.fname);
+  int fd = open(p->req_fil.fname, O_RDONLY);
+  if (fd == -1)
+  {
+    perror("Error :");
+    return;
+  }
+
+  p->req_fil.st;
+  fstat(fd, &p->req_fil.st);
+
+  printf("1.normal\n2.octet\n3.netascii\nEnter the mode : ");
+  int choice;
+  scanf("%d", &choice);
+  switch (choice)
+  {
+  case 1: // normal
+    p->req_fil.mode = NORMAL;
+    break;
+  case 2: // octet
+    p->req_fil.mode = OCTET;
+    break;
+  case 3: // netascii
+    p->req_fil.mode = NETASCII;
+    break;
+
+  default:
+    printf("Invalid mode \n");
+    return;
+  }
+
+  struct timeval time;
+  time.tv_sec = 5;
+  time.tv_usec = 0;
+
+  if (setsockopt(ser->sock_fd, SOL_SOCKET, SO_RCVTIMEO, &time, sizeof(time)) < 0)
+  {
+    perror("Request timeout \n");
+    return;
+  }
+
+  //request for file communication
+  sendto(ser->sock_fd, p, sizeof(*p), 0, (struct sockaddr *)&ser->sock_addr_in, sizeof(ser->sock_addr_in));
+
+  ser->addr_size = sizeof(ser->sock_addr_in);
+  if (recvfrom(ser->sock_fd, p, sizeof(struct packet), 0, (struct sockaddr *)&ser->sock_addr_in, &ser->addr_size) < 0)
+  {
+    if (errno == EAGAIN || errno == EWOULDBLOCK)
+    {
+      printf("Request timeout\n");
+    }
+    return;
+  }
+  if (p->ack.status == SUCCESS)
+  {
+    printf("start writing\n");
+    // return;
+  }
+  else
+  {
+    printf("not possible to writing\n");
+    return;
+  }
+
+  if (p->req_fil.mode == NORMAL)
+  {
+    int block_no = 1, retries = 0, n;
+
+    do
+    {
+      n = read(fd, p->data_pack.data, 512);
+      if (n < 0)
+      {
+        perror("read ");
+        break;
+      }
+
+      p->oper_code = DATA;
+      p->data_pack.pack_no = block_no;
+      p->data_pack.n_byte = n;
+
+      if(sent_then_write(ser,p,block_no) != SUCCESS){
+        printf("transfer block fail\n");
+        break;
+      }
+      if(n == 0){
+        printf("file sent\n");
+      }
+      block_no++;
+
+    } while (n > 0);
+    close(fd);
+
+  }
+  // read(fd,p->data_pack.data, )
+}
