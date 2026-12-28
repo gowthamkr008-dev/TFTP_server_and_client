@@ -42,6 +42,7 @@ typedef struct packet
     {
       int status;
       int rec_pack_no;
+      char msg[100];
     } ack;
   };
 } packet;
@@ -55,17 +56,18 @@ typedef struct server_pac
   int port_no;
 } server_data;
 
+
 typedef enum
 {
   RRQ = 15,
   WRQ,
   DATA,
   ACK,
-  ERROR,
   TESTING,
-  CONNECT
+  CONNECT,
+  REQUEST,
+  START_R
 } op_code;
-
 typedef enum
 {
   NORMAL = 1,
@@ -81,6 +83,7 @@ typedef enum
 
 int valid_argument(int argc, char *argv[]);
 int write_request(server_data *serv, packet *pack);
+int read_request(server_data *s,packet *p);
 
 #endif
 

@@ -41,11 +41,12 @@ int main(int argc, char *argv[])
 
   while (1)
   {
+    
     printf("waiting.....\n");
     serv.addr_size = sizeof(serv.client_addr_in);
     recvfrom(serv.sock_fd, &pac, sizeof(pac), 0, (struct sockaddr *)&serv.client_addr_in, &serv.addr_size);
 
-    pac.ack.status = SUCCESS;
+    // pac.ack.status = SUCCESS;
 
     switch (pac.oper_code)
     {
@@ -62,6 +63,8 @@ int main(int argc, char *argv[])
       {
         pac.ack.rec_pack_no = pack_no++;
         pac.ack.status = FAILURE;
+        pac.oper_code = ACK;
+        pac.ack.status = FAILURE;
       }
       break;
 
@@ -70,7 +73,10 @@ int main(int argc, char *argv[])
       break;
 
     case TESTING:
-      printf("Testing from the server\n");
+      printf("Testing from the server : %s\n",pac.conn_req.reqdata);
+      pac.ack.status = SUCCESS;
+      pac.oper_code = ACK;
+      pac.ack.rec_pack_no = -1;
       break;
 
     case CONNECT:

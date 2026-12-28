@@ -8,7 +8,7 @@ int testing_server(server_data *serv, packet *pack)
 
   strcpy(pack->conn_req.reqdata, send_data);
 
-  pack->oper_code = CONNECT;
+  pack->oper_code = TESTING;
 
   sendto(serv->sock_fd, pack, sizeof(*pack), 0, (struct sockaddr *)&serv->sock_addr_in, sizeof(serv->sock_addr_in));
 

@@ -7,6 +7,7 @@ int write_request(server_data *serv, packet *pac)
 
   printf("file name %s\n", pac->req_fil.fname);
   printf("mode of writing %d\n", pac->req_fil.mode);
+  int r_mode = pac->req_fil.mode;
   int fd;
   fd = open(pac->req_fil.fname, O_CREAT | O_EXCL | O_WRONLY, 0666);
   if (fd == -1)
@@ -34,23 +35,18 @@ int write_request(server_data *serv, packet *pac)
   ack.ack.status = SUCCESS;
 
   int expected = 1, replay_block_no = 0, retries = 0;
-  if (connect(serv->sock_fd, (struct sockaddr *)&serv->client_addr_in,
-              sizeof(serv->client_addr_in)) < 0)
-  {
-    perror("connect");
-    return FAILURE;
-  }
+ 
 
   while (1)
   {
     printf("start writing\n");
     ack.ack.rec_pack_no = replay_block_no;
-    send(serv->sock_fd, &ack, sizeof(ack), 0);
+    sendto(serv->sock_fd, &ack, sizeof(ack), 0,(struct sockaddr *)&serv->client_addr_in,sizeof(serv->client_addr_in));
     printf("data sent\n");
 
     serv->addr_size = sizeof(serv->client_addr_in);
 
-    if (recv(serv->sock_fd, pac, sizeof(*pac), 0) < 0)
+    if (recvfrom(serv->sock_fd, pac, sizeof(*pac), 0,(struct sockaddr *)&serv->client_addr_in,&serv->addr_size) < 0)
     {
       if (++retries == 5)
       {
@@ -72,7 +68,7 @@ int write_request(server_data *serv, packet *pac)
     }
     int n = pac->data_pack.n_byte;
 
-    if (pac->req_fil.mode != NETASCII)
+    if (r_mode != NETASCII)
     {
       if (n > 0 && write(fd, pac->data_pack.data, n) != n)
       {
@@ -81,7 +77,7 @@ int write_request(server_data *serv, packet *pac)
         return FAILURE;
       }
     }
-    else if (pac->req_fil.mode == NETASCII)
+    else if (r_mode == NETASCII)
     {
       int i = 0;
       for (i = 0; i < n; i++)
@@ -104,7 +100,7 @@ int write_request(server_data *serv, packet *pac)
     if (n == 0)
     {
       ack.ack.rec_pack_no = replay_block_no;
-      send(serv->sock_fd, &ack, sizeof(ack), 0);
+      sendto(serv->sock_fd, &ack, sizeof(ack), 0,(struct sockaddr *)&serv->client_addr_in,sizeof(serv->client_addr_in));
 
       break;
     }

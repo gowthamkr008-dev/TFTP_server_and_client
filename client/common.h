@@ -42,6 +42,7 @@ typedef struct packet
     {
       int status;
       int rec_pack_no;
+      char msg[100];
     } ack;
   };
 } packet;
@@ -62,7 +63,9 @@ typedef enum
   DATA,
   ACK,
   TESTING,
-  CONNECT
+  CONNECT,
+  REQUEST,
+  START_R
 } op_code;
 
 typedef enum
