@@ -2,13 +2,13 @@
 
 int get(server_data *s, packet *p)
 {
+
   p->oper_code = RRQ;
   int r_mode;
   char fname[150];
   printf("Enter the file name : ");
   scanf("%s", fname);
-  while (getchar() != '\n')
-    ;
+  while (getchar() != '\n');
 
   strcpy(p->req_fil.fname, fname);
   int choice;
@@ -46,7 +46,7 @@ int get(server_data *s, packet *p)
   packet ack;
   printf("waiting for ack...\n");
   int rec;
-  if (rec = recv(s->sock_fd, &ack, sizeof(ack), 0) < 0)
+  if ((rec = recv(s->sock_fd, &ack, sizeof(ack), 0)) < 0)
   {
     if (errno == EAGAIN || errno == EWOULDBLOCK)
     {
@@ -68,13 +68,18 @@ int get(server_data *s, packet *p)
       return FAILURE;
     }
   }
+  else
+  {
+    printf("Ack fail\n");
+    return FAILURE;
+  }
 
   strcpy(p->req_fil.fname, fname);
   p->oper_code = REQUEST;
-  printf("mode request send\n");
+  // printf("mode request send\n");
   send(s->sock_fd, p, sizeof(*p), 0);
 
-  if (rec = recv(s->sock_fd, p, sizeof(*p), 0) < 0)
+  if ((rec = recv(s->sock_fd, p, sizeof(*p), 0)) < 0)
   {
     if (errno == EAGAIN || errno == EWOULDBLOCK)
     {
@@ -87,12 +92,28 @@ int get(server_data *s, packet *p)
   printf("msg send\n");
   printf("mode : %o\n", p->req_fil.st.st_mode);
 
+  remove(fname);
+ 
   int fd = open(fname, O_CREAT | O_EXCL | O_WRONLY, 0666);
   if (fd == -1)
   {
+    printf("file already there\n");
     if (errno == EEXIST)
     {
-      fd = open(fname, O_TRUNC | O_WRONLY, 0666);
+      printf("trunc the data\n");
+      fd = open(fname, O_TRUNC | O_WRONLY);
+      if (fd == -1 && errno == EACCES)
+      {
+        printf("change mode then trunc\n");
+
+        if (chmod(fname, 0644) == 0) /* make it writable */
+          fd = open(fname, O_TRUNC | O_WRONLY);
+      }
+      else
+      {
+        perror("error ");
+        return FAILURE;
+      }
     }
     else
     {
@@ -100,23 +121,22 @@ int get(server_data *s, packet *p)
       return FAILURE;
     }
   }
-  fchmod(fd, p->req_fil.st.st_mode & 0777);
+  fchmod(fd, (p->req_fil.st.st_mode & 0777) );
+
   packet dat;
-  int excepted = 1, replay_block_no = 0, retries = 0, n;
+  unsigned long int excepted = 1, replay_block_no = 0, retries = 0, n;
   ack.ack.status = SUCCESS;
- 
+
   while (1)
   {
-    puts("start write..");
-    ack.ack.rec_pack_no =  replay_block_no;
+    ack.ack.rec_pack_no = replay_block_no;
     ack.oper_code = ACK;
-    send(s->sock_fd,&ack,sizeof(ack),0);
-    puts("data sent");
-    if ( (rec = recv(s->sock_fd, &dat, sizeof(dat), 0)) < 0)
+    send(s->sock_fd, &ack, sizeof(ack), 0);
+    if ((rec = recv(s->sock_fd, &dat, sizeof(dat), 0)) < 0)
     {
       if (++retries == 5)
       {
-        printf("request timeout\n");
+        printf("Request timeout\n");
         close(fd);
         return FAILURE;
       }
@@ -124,7 +144,7 @@ int get(server_data *s, packet *p)
     }
     else
     {
-      printf("data receive\n");
+      printf("data receive %ld\n", dat.data_pack.pack_no);
     }
     retries = 0;
 
@@ -148,7 +168,8 @@ int get(server_data *s, packet *p)
       int i = 0;
       for (i = 0; i < n; i++)
       {
-        if (dat.data_pack.data[i] == 'r' && dat.data_pack.data[i + 1] == '\n')
+
+        if (i + 1 < n && dat.data_pack.data[i] == '\r' && dat.data_pack.data[i + 1] == '\n')
         {
           continue;
         }
@@ -171,9 +192,10 @@ int get(server_data *s, packet *p)
   }
 
   close(fd);
-  // fchmod(fd, p->req_fil.st.st_mode );
 
-  printf("\neverything done %o\n", rec);
+  print_line(5, 'u');
+  printf("File '%s' downloaded successfully", fname);
+  print_line(5, 'd');
 
   return SUCCESS;
 }

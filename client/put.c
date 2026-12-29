@@ -1,11 +1,11 @@
 #include "common.h"
 
-static int send_data_to_server(server_data *ser, packet *pac, int block_no)
+static int send_data_to_server(server_data *ser, packet *pac, unsigned long int block_no)
 {
   packet ack;
   for (int i = 0; i < 5; i++)
   {
-    printf("data sent\n");
+    printf("Data send %ld\n", pac->data_pack.pack_no);
     send(ser->sock_fd, pac, sizeof(*pac), 0);
 
     ser->addr_size = sizeof(ser->sock_addr_in);
@@ -18,27 +18,34 @@ static int send_data_to_server(server_data *ser, packet *pac, int block_no)
       }
     }
   }
-  printf("no replay from server\n");
+  printf("No replay from server\n");
   return FAILURE;
 }
+
 int put(server_data *ser, packet *p)
 {
-  p->oper_code = WRQ;
-  printf("enter the file name : ");
-  scanf("%s", p->req_fil.fname);
-  int fd;
+  unsigned long int block_no, retries, n;
+  int fd, choice;
+  char fname[100];
+  struct timeval tim;
+  packet ack;
+  packet dp; // datapacket
 
-  fd = open(p->req_fil.fname, O_RDONLY);
+  p->oper_code = WRQ;
+  printf("Enter file name send to server : ");
+  scanf("%s", fname);
+  strcpy(p->req_fil.fname, fname);
+
+  fd = open(fname, O_RDONLY);
   if (fd == -1)
   {
-    perror("Error ");
+    perror("Error :");
     return FAILURE;
   }
 
   fstat(fd, &p->req_fil.st);
 
-  int choice;
-  printf("1.normal\n2.Octet\n3.Netascii\nEnter the mode : ");
+  printf("1.Normal\n2.Octet\n3.Netascii\nEnter the mode : ");
   scanf("%d", &choice);
   switch (choice)
   {
@@ -58,7 +65,6 @@ int put(server_data *ser, packet *p)
     return FAILURE;
   }
 
-  struct timeval tim;
   tim.tv_sec = 5; // set for 5 sec for the  delay to replay server
   tim.tv_usec = 0;
 
@@ -67,33 +73,32 @@ int put(server_data *ser, packet *p)
   // request for the writing file
   send(ser->sock_fd, p, sizeof(*p), 0);
 
-  packet ack = {0};
   ser->addr_size = sizeof(ser->sock_addr_in);
 
   if (recv(ser->sock_fd, &ack, sizeof(ack), 0) < 0)
   {
     if (errno == EAGAIN || errno == EWOULDBLOCK)
     {
-      printf("request timeout\n");
+      printf("Request timeout\n");
     }
     return FAILURE;
   }
 
-  if (ack.ack.status == SUCCESS)
+  if (ack.oper_code == ACK && ack.ack.status == SUCCESS)
   {
-    printf("start writing\n");
+    printf("Start Uploading\n");
   }
   else
   {
-    printf("not writing\n");
+    printf("reply code=%d status=%d\n", ack.oper_code, ack.ack.status);
+    printf("File not uploading\n");
     return FAILURE;
   }
-  packet dp = {0}; // datapacket
   dp.oper_code = DATA;
 
   if (p->req_fil.mode == NORMAL)
   {
-    int block_no = 1, retries = 0, n;
+    block_no = 1, retries = 0, n;
     do
     {
       n = read(fd, dp.data_pack.data, 512);
@@ -107,20 +112,20 @@ int put(server_data *ser, packet *p)
 
       if (send_data_to_server(ser, &dp, block_no) != SUCCESS)
       {
-        printf("transfile file fail\n");
+        printf("Uploading fail\n");
         return FAILURE;
         break;
       }
       if (n == 0)
       {
-        printf("file sent\n");
+        printf("File uploaded succesfully\n");
       }
       block_no++;
     } while (n > 0);
   }
   else if (p->req_fil.mode == OCTET)
   {
-    int block_no = 1, retries = 0, n;
+    block_no = 1, retries = 0, n;
     do
     {
       n = read(fd, dp.data_pack.data, 1);
@@ -134,12 +139,12 @@ int put(server_data *ser, packet *p)
 
       if (send_data_to_server(ser, &dp, block_no) != SUCCESS)
       {
-        printf("transfile file fail\n");
+        printf("Uploading fail\n");
         break;
       }
       if (n == 0)
       {
-        printf("file sent\n");
+        printf("File uploaded succesfully\n");
       }
       block_no++;
     } while (n > 0);
@@ -175,17 +180,22 @@ int put(server_data *ser, packet *p)
 
       if (send_data_to_server(ser, &dp, block_no) != SUCCESS)
       {
-        printf("transfile file fail\n");
+        printf("Transfer file fail\n");
         break;
       }
       if (n == 0)
       {
-        printf("file sent\n");
+        printf("File uploaded succesfully\n");
       }
       block_no++;
     } while (n > 0);
   }
 
+  print_line(5, 'u');
+  printf("File '%s' uploaded successfully", fname);
+  print_line(5, 'd');
+
   close(fd);
+
   return SUCCESS;
 }

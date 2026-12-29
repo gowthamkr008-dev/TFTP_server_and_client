@@ -2,12 +2,12 @@
 
 int connection_status;
 
-//client
+// client
 int main()
 {
   int choice;
   connection_status = NOT_CONNECTED;
-  char *menu = "menu\n1.Connect\n2.Put\n3.Get\n4.Disconnect from the server\n5.exit\n";
+  char *menu = "";
 
   int socket_fd;
 
@@ -16,9 +16,15 @@ int main()
 
   do
   {
-    printf("%sEnter a choice: ", menu);
+    print_line(12, 'u');
+    printf(BLUE "Main Menu"RESET);
+    print_line(12, 'd');
+
+    printf("1.Connect to the server\n2.Put\n3.Get\n4.Disconnect from the server\n5.exit\nEnter a choice: ");
+
     scanf("%d", &choice);
-    while (getchar() != '\n');
+    while (getchar() != '\n')
+      ;
 
     switch (choice)
     {
@@ -28,16 +34,22 @@ int main()
       {
         if (connect_to_server(&serv, &pack) == SUCCESS)
         {
-          printf("Server Conncted\n");
+          print_line(8, 'u');
+          printf("Server Conncted");
+          print_line(8, 'd');
         }
         else
         {
-          printf("Server Not connected\n");
+          print_line(8, 'u');
+          printf("Server Not connected");
+          print_line(8, 'd');
         }
       }
       else
       {
-        printf("Server is already connected\n");
+        print_line(5, 'u');
+        printf("Server is already connected");
+        print_line(5, 'd');
       }
     }
     break;
@@ -46,7 +58,11 @@ int main()
     {
       if (connection_status == CONNECTED)
       {
-        if(put(&serv, &pack) == FAILURE){
+        print_line(8, 'u');
+        printf("Upload to server");
+        print_line(8, 'd');
+        if (put(&serv, &pack) == FAILURE)
+        {
           printf("server writing fail \n");
         }
       }
@@ -61,13 +77,20 @@ int main()
     {
       if (connection_status == CONNECTED)
       {
-        if(get(&serv, &pack) == FAILURE){
-          printf("server reading fail\n");
+        print_line(8, 'u');
+        printf("Download from server");
+        print_line(8, 'd');
+
+        if (get(&serv, &pack) == FAILURE)
+        {
+          printf("server Download fail\n");
         }
       }
       else
       {
-        printf("server is not connected\n");
+        print_line(8, 'u');
+        printf("server is not connected");
+        print_line(8, 'd');
       }
     }
     break;
@@ -83,7 +106,9 @@ int main()
       }
       else
       {
-        printf("server is not connected\n");
+        print_line(8, 'u');
+        printf("server is not connected");
+        print_line(8, 'd');
       }
       break;
 
@@ -96,11 +121,13 @@ int main()
     case 6:
       if (testing_server(&serv, &pack) == SUCCESS)
       {
-        printf("Server succesfully\n");
+        printf("Testing pass✅\n");
       }
       else
       {
-        printf("Server fail to communicate\n");
+        print_line(5, 'u');
+        printf("Server fail to communicate");
+        print_line(5, 'd');
       }
 
       break;

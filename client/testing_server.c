@@ -3,7 +3,7 @@
 int testing_server(server_data *serv, packet *pack)
 {
   char send_data[50];
-  printf("enter the data : ");
+  printf("Enter the data for testing : ");
   scanf("%49[^\n]", send_data);
 
   strcpy(pack->conn_req.reqdata, send_data);
@@ -24,7 +24,7 @@ int testing_server(server_data *serv, packet *pack)
 
   recvfrom(serv->sock_fd, pack, sizeof(*pack), 0, (struct sockaddr *)&serv->sock_addr_in, &serv->addr_size);
 
-  printf("from server : %d\n", pack->ack.rec_pack_no);
-  printf("status form server : %d\n", pack->ack.status);
+  printf("From server : %d\n", pack->ack.rec_pack_no);
+  printf("Status from server : %d\n", pack->ack.status);
   return SUCCESS;
 }

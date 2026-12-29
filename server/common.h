@@ -35,7 +35,7 @@ typedef struct packet
     struct data
     {
       char data[513];
-      int pack_no;
+      unsigned long int pack_no;
       int n_byte;
     } data_pack;
     struct ack
@@ -56,7 +56,6 @@ typedef struct server_pac
   int port_no;
 } server_data;
 
-
 typedef enum
 {
   RRQ = 15,
@@ -66,7 +65,8 @@ typedef enum
   TESTING,
   CONNECT,
   REQUEST,
-  START_R
+  START_R,
+  ERROR
 } op_code;
 typedef enum
 {
@@ -83,7 +83,7 @@ typedef enum
 
 int valid_argument(int argc, char *argv[]);
 int write_request(server_data *serv, packet *pack);
-int read_request(server_data *s,packet *p);
+int read_request(server_data *s, packet *p);
 
 #endif
 
@@ -93,5 +93,7 @@ RRQ	Read request	Server → client	get
 WRQ	Write request	Client → server	put
 
 
+
+get had file mode problem
 
 */

@@ -35,7 +35,7 @@ typedef struct packet
     struct data
     {
       char data[513];
-      int pack_no;
+      unsigned long int pack_no;
       int n_byte;
     } data_pack;
     struct ack
@@ -65,7 +65,8 @@ typedef enum
   TESTING,
   CONNECT,
   REQUEST,
-  START_R
+  START_R,
+  ERROR
 } op_code;
 
 typedef enum
@@ -81,11 +82,30 @@ typedef enum
 #define CONNECTED 4
 #define NOT_CONNECTED 5
 
+
+
+#define RED "\x1b[31m"
+#define GREEN "\x1b[32m"
+#define YELLOW "\x1b[33m"
+#define BLUE "\x1b[34m"
+#define MAGENTA "\x1b[35m"
+#define CYAN "\x1b[36m"
+#define RESET "\x1b[0m"
+
 int connect_to_server(server_data *serv, packet *p);
 int put(server_data *ser, packet *p);
 int testing_server(server_data *serv, packet *pack);
 int get(server_data *serv,packet *pac);
+void print_line(int n,char ch);
 
 // void test_server( server_data * serv,struct packet *pack);
 
 #endif
+
+
+
+/*
+
+check both octet
+
+*/

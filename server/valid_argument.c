@@ -12,12 +12,12 @@ int valid_argument(int argc, char *argv[])
     }
     else if (!isdigit(argv[1][i]) && argv[1][i] != '.')
     {
-      printf("invalid ip address\n");
+      printf("Invalid IP address\n");
       return FAILURE;
     }
     else if (!isdigit(argv[1][i]))
     {
-      printf("invalid ip address\n");
+      printf("Invalid IP address\n");
       return FAILURE;
     }
     i++;
@@ -25,13 +25,13 @@ int valid_argument(int argc, char *argv[])
 
   if (count != 3)
   {
-    printf("invalid ip address\n");
+    printf("Invalid IP address\n");
     return FAILURE;
   }
   int port = atoi(argv[2]);
   if (port < 1024 || port > 65525)
   {
-    printf("Invalid port \n");
+    printf("Invalid Port %d \n",port);
     return FAILURE;
   }
   return SUCCESS;

@@ -7,7 +7,7 @@ int main(int argc, char *argv[])
 {
   if (argc != 3)
   {
-    printf("usage <ip address> <portno>\n");
+    printf("Usage %s <ip address> <port number>\n", argv[0]);
     return FAILURE;
   }
 
@@ -18,14 +18,14 @@ int main(int argc, char *argv[])
   int port = atoi(argv[2]);
   int n;
 
-  packet pac;
-  server_data serv;
+  packet pac;       // data packed
+  server_data serv; // server data
 
   serv.sock_fd = socket(AF_INET, SOCK_DGRAM, 0);
   if (serv.sock_fd < 0)
   {
-    perror("sockect Error : ");
-    return -1;
+    perror("Sockect Error : ");
+    return FAILURE;
   }
 
   serv.sock_addr_in.sin_family = AF_INET;
@@ -36,29 +36,37 @@ int main(int argc, char *argv[])
   if (n < 0)
   {
     perror("Bind error ");
-    return -1;
+    return FAILURE;
   }
+
+  printf("=====================server start=====================\n");
 
   while (1)
   {
-    
-    printf("waiting.....\n");
-    serv.addr_size = sizeof(serv.client_addr_in);
-    recvfrom(serv.sock_fd, &pac, sizeof(pac), 0, (struct sockaddr *)&serv.client_addr_in, &serv.addr_size);
 
-    // pac.ack.status = SUCCESS;
+    printf("Waiting....\n");
+    serv.addr_size = sizeof(serv.client_addr_in);
+    // recvfrom(serv.sock_fd, &pac, sizeof(pac), 0, (struct sockaddr *)&serv.client_addr_in, &serv.addr_size);
+    if (recvfrom(serv.sock_fd, &pac, sizeof(pac), 0,(struct sockaddr *)&serv.client_addr_in, &serv.addr_size) < 0)
+      continue;
 
     switch (pac.oper_code)
     {
     case RRQ:
-      printf("RRQ Read reqest from the server to client\n");
-      if(read_request(&serv,&pac) == FAILURE ){
+      printf("read request RRQ\n");
+      if (read_request(&serv, &pac) == FAILURE)
+      {
         pac.ack.status = FAILURE;
       }
-      break;
+      else
+      {
+        pac.ack.status = SUCCESS;
+        pac.oper_code = ACK;
+      }
+     continue;
 
     case WRQ:
-      printf("WRQ write request from the client to server\n");
+      printf("Write request WRQ\n");
       if (write_request(&serv, &pac) == FAILURE)
       {
         pac.ack.rec_pack_no = pack_no++;
@@ -66,28 +74,43 @@ int main(int argc, char *argv[])
         pac.oper_code = ACK;
         pac.ack.status = FAILURE;
       }
-      break;
+      else
+      {
+        pac.ack.status = SUCCESS;
+        pac.oper_code = ACK;
+      }
+      continue;
 
     case DATA:
-      printf("data for send pr receive\n");
-      break;
+    {
+      printf("Data receive without request\n");
+      pac.oper_code = ACK;
+      pac.ack.rec_pack_no = pack_no++;
+      pac.ack.status = ERROR;
+    }
+    break;
 
     case TESTING:
-      printf("Testing from the server : %s\n",pac.conn_req.reqdata);
+    {
+      printf("Testing data from client : %s\n", pac.conn_req.reqdata);
       pac.ack.status = SUCCESS;
       pac.oper_code = ACK;
       pac.ack.rec_pack_no = -1;
-      break;
+    }
+    break;
 
     case CONNECT:
-      printf("connect to the server\n");
+    {
+      printf("Connect to server\n");
       printf("%s\n", pac.conn_req.reqdata);
       pac.ack.rec_pack_no = pack_no++;
       pac.ack.status = SUCCESS;
-      break;
+    }
+    break;
 
     default:
-      pac.ack.status FAILURE;
+      pac.oper_code = ACK;
+      pac.ack.status = FAILURE;
       break;
     }
 
