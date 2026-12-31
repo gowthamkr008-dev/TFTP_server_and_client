@@ -1,6 +1,6 @@
 #ifndef TFTP
 #define TFTP
-
+//check wrq netascii mode 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

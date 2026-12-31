@@ -174,7 +174,7 @@ int put(server_data *ser, packet *p)
         break;
       }
 
-      dp.req_fil.mode = NETASCII;
+      // dp.req_fil.mode = NETASCII;
       dp.data_pack.pack_no = block_no;
       dp.data_pack.n_byte = n;
 

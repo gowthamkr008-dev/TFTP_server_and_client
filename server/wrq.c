@@ -96,7 +96,7 @@ int write_request(server_data *serv, packet *pac)
       int i = 0;
       for (i = 0; i < n; i++)
       {
-        if (pac->data_pack.data[i] == '\r' && pac->data_pack.data[i + 1] == '\n')
+        if (i + 1 < n && pac->data_pack.data[i] == '\r' && pac->data_pack.data[i + 1] == '\n')
         {
           continue;
         }
