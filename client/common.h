@@ -1,6 +1,6 @@
 #ifndef TFTP
 #define TFTP
-//check the put in netascii mode 
+// check the put in netascii mode
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,26 +83,54 @@ typedef enum
 #define NOT_CONNECTED 5
 
 
+// #define PEACOCK "\x1b[38;2;0;164;180m"
+// #define BRIGHT_VIOLET "\x1b[38;5;171m"
+// #define BRIGHT_RED "\x1b[91m"
+// #define BRIGHT_GREEN "\x1b[92m"
+// #define BRIGHT_YELLOW "\x1b[93m" // tata
+// #define BRIGHT_BLUE "\x1b[94m"
+// #define BRIGHT_MAGENTA "\x1b[95m"
 
-#define RED "\x1b[31m"
-#define GREEN "\x1b[32m"
-#define YELLOW "\x1b[33m"
-#define BLUE "\x1b[34m"
-#define MAGENTA "\x1b[35m"
-#define CYAN "\x1b[36m"
-#define RESET "\x1b[0m"
 
+// #define OLIVE_MAX "\x1b[38;2;255;255;0m"
+// #define ORANGE "\x1b[38;5;208m"
+// #define PINK "\x1b[38;5;205m"
+// #define PURPLE "\x1b[38;5;129m"
+// #define TEAL "\x1b[38;5;30m"
+
+// #define BROWN "\x1b[38;5;130m"
+// #define GOLD "\x1b[38;5;220m"
+
+// #define RESET "\x1b[0m"
+// #define BLUE "\x1b[34m"
+#define PEACOCK        "\x1b[38;2;0;232;255m"
+#define BRIGHT_VIOLET  "\x1b[38;2;215;95;255m"
+#define BRIGHT_RED     "\x1b[38;2;255;0;0m"
+#define BRIGHT_GREEN   "\x1b[38;2;0;255;0m"
+#define BRIGHT_YELLOW  "\x1b[38;2;255;255;0m" // tata
+#define BRIGHT_BLUE    "\x1b[38;2;0;0;255m"
+#define BRIGHT_MAGENTA "\x1b[38;2;255;0;255m"
+
+#define OLIVE_MAX      "\x1b[38;2;255;255;0m"
+#define ORANGE         "\x1b[38;2;255;135;0m"
+#define PINK           "\x1b[38;2;255;95;175m"
+#define PURPLE         "\x1b[38;2;175;0;255m"
+#define TEAL           "\x1b[38;2;0;255;255m"
+
+#define BROWN          "\x1b[38;2;255;138;0m"
+#define GOLD           "\x1b[38;2;255;215;0m"
+
+#define RESET          "\x1b[0m"
+#define BLUE           "\x1b[38;2;0;0;255m"
 int connect_to_server(server_data *serv, packet *p);
 int put(server_data *ser, packet *p);
 int testing_server(server_data *serv, packet *pack);
-int get(server_data *serv,packet *pac);
-void print_line(int n,char ch);
+int get(server_data *serv, packet *pac);
+void print_line(int n, char ch);
 
 // void test_server( server_data * serv,struct packet *pack);
 
 #endif
-
-
 
 /*
 

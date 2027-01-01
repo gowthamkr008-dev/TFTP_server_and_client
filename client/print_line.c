@@ -6,7 +6,7 @@ void print_line(int n, char ch)
     printf("\n");
   for (int i = 0; i < n; i++)
   {
-    printf(MAGENTA"="RESET);
+    printf(GOLD "="RESET);
   }
   if(ch == 'd'){
     printf("\n");

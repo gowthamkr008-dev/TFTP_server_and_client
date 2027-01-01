@@ -4,19 +4,19 @@ extern int connection_status;
 
 int connect_to_server(server_data *serv, packet *p)
 {
-  printf("Enter the ip address : ");
-  scanf("%49s", serv->ip);
+  printf("\n");
+  printf(PINK "Enter the ip address : " RESET);
+  scanf("%49s", serv->ip); // enter the IP address
   while (getchar() != '\n')
     ;
-  // printf("%s", serv->ip);
 
   int count = 0, i = 0;
 
-  while (serv->ip[i] != '\0')
+  while (serv->ip[i] != '\0') // check the valid ip address or not
   {
     if (!isdigit(serv->ip[i]) && serv->ip[i] != '.')
     {
-      printf("Invalid ip address\n");
+      printf(BRIGHT_RED "Invalid ip address\n" RESET);
       return FAILURE;
     }
     else if (serv->ip[i] == '.' && isdigit(serv->ip[i + 1]))
@@ -25,27 +25,27 @@ int connect_to_server(server_data *serv, packet *p)
     }
     i++;
   }
-  if (count != 3)
+  if (count != 3) // check the number of dot in the ipaddress
   {
-    printf("Invalid ip address\n");
+    printf(BRIGHT_RED "Invalid ip address\n" RESET);
     return FAILURE;
   }
 
-  printf("Enter the port number : ");
+  printf(PINK "Enter the port number : " RESET); // enter the port number
   scanf("%d", &serv->port_no);
   while (getchar() != '\n')
     ;
 
-  if (serv->port_no < 1024 || serv->port_no > 65525)
+  if (serv->port_no < 1024 || serv->port_no > 65525) // port number with in the range
   {
-    printf("invalid port \n");
+    printf(BRIGHT_RED "Invalid port \n" RESET);
     return FAILURE;
   }
 
   serv->sock_fd = socket(AF_INET, SOCK_DGRAM, 0);
   if (serv->sock_fd < 0)
   {
-    perror("Socket error : ");
+    perror(BRIGHT_RED "Socket error : " RESET);
     return FAILURE;
   }
   serv->sock_addr_in.sin_family = AF_INET;
@@ -58,29 +58,31 @@ int connect_to_server(server_data *serv, packet *p)
 
   struct sockaddr_in add;
 
-  if (connect(serv->sock_fd, (struct sockaddr *)&serv->sock_addr_in, sizeof(serv->sock_addr_in)) < 0)
+  if (connect(serv->sock_fd, (struct sockaddr *)&serv->sock_addr_in, sizeof(serv->sock_addr_in)) < 0) // connect ot the server
   {
-    perror("connect");
+    perror(BRIGHT_RED "Connect" RESET);
     return FAILURE;
   }
 
-  send(serv->sock_fd, p, sizeof(struct packet), 0);
+  send(serv->sock_fd, p, sizeof(struct packet), 0); // sent the packet
 
   struct timeval time;
   time.tv_sec = 5;
   time.tv_usec = 0;
 
-  if (setsockopt(serv->sock_fd, SOL_SOCKET, SO_RCVTIMEO, &time, sizeof(time)) < 0)
+  if (setsockopt(serv->sock_fd, SOL_SOCKET, SO_RCVTIMEO, &time, sizeof(time)) < 0) // set the time for the receive msg
   {
+    perror(BRIGHT_RED "setcocket error : " RESET);
     return FAILURE;
   }
   serv->addr_size = sizeof(add);
-  if (recv(serv->sock_fd, p, sizeof(struct packet), 0) < 0)
+  if (recv(serv->sock_fd, p, sizeof(struct packet), 0) < 0) // ack msg
   {
     if (errno == EAGAIN || errno == EWOULDBLOCK)
     {
-      printf("Request timeout\n");
+      printf(BRIGHT_RED "Request timeout\n" RESET);
     }
+    perror("error ");
     return FAILURE;
   }
 

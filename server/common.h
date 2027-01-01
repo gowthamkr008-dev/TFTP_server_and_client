@@ -1,6 +1,6 @@
 #ifndef TFTP
 #define TFTP
-//check wrq netascii mode 
+// check wrq netascii mode
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +14,26 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
+
+#define PEACOCK "\x1b[38;2;0;232;255m"
+#define BRIGHT_VIOLET "\x1b[38;2;215;95;255m"
+#define BRIGHT_RED "\x1b[38;2;255;0;0m"
+#define BRIGHT_GREEN "\x1b[38;2;0;255;0m"
+#define BRIGHT_YELLOW "\x1b[38;2;255;255;0m" // tata
+#define BRIGHT_BLUE "\x1b[38;2;0;0;255m"
+#define BRIGHT_MAGENTA "\x1b[38;2;255;0;255m"
+
+#define OLIVE_MAX "\x1b[38;2;255;255;0m"
+#define ORANGE "\x1b[38;2;255;135;0m"
+#define PINK "\x1b[38;2;255;95;175m"
+#define PURPLE "\x1b[38;2;175;0;255m"
+#define TEAL "\x1b[38;2;0;255;255m"
+
+#define BROWN "\x1b[38;2;255;138;0m"
+#define GOLD "\x1b[38;2;255;215;0m"
+
+#define RESET "\x1b[0m"
+#define BLUE "\x1b[38;2;0;0;255m"
 
 typedef struct packet
 {

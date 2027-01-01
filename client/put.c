@@ -1,16 +1,16 @@
 #include "common.h"
-
+// upload to server
 static int send_data_to_server(server_data *ser, packet *pac, unsigned long int block_no)
 {
   packet ack;
-  for (int i = 0; i < 5; i++)
+  for (int i = 0; i < 5; i++) // retry to sending the data
   {
-    printf("Data send %ld\n", pac->data_pack.pack_no);
-    send(ser->sock_fd, pac, sizeof(*pac), 0);
+    printf(ORANGE "Data send %ld\n" RESET, pac->data_pack.pack_no);
+    send(ser->sock_fd, pac, sizeof(*pac), 0); // send the data packet
 
     ser->addr_size = sizeof(ser->sock_addr_in);
 
-    while (recv(ser->sock_fd, &ack, sizeof(ack), 0) > 0)
+    while (recv(ser->sock_fd, &ack, sizeof(ack), 0) > 0) // receive the ack
     {
       if (ack.oper_code == ACK && ack.ack.rec_pack_no == block_no)
       {
@@ -18,13 +18,13 @@ static int send_data_to_server(server_data *ser, packet *pac, unsigned long int 
       }
     }
   }
-  printf("No replay from server\n");
+  printf(BRIGHT_RED "No replay from server\n" RESET);
   return FAILURE;
 }
 
 int put(server_data *ser, packet *p)
 {
-  unsigned long int block_no, retries, n;
+  unsigned long int block_no, n;
   int fd, choice;
   char fname[100];
   struct timeval tim;
@@ -32,22 +32,22 @@ int put(server_data *ser, packet *p)
   packet dp; // datapacket
 
   p->oper_code = WRQ;
-  printf("Enter file name send to server : ");
+  printf(PINK "Enter file name send to server : " RESET); // read the file name
   scanf("%s", fname);
-  strcpy(p->req_fil.fname, fname);
+  strcpy(p->req_fil.fname, fname); // copy the file name to the packet
 
-  fd = open(fname, O_RDONLY);
+  fd = open(fname, O_RDONLY); // open the file name in read mode
   if (fd == -1)
   {
-    perror("Error :");
+    perror(BRIGHT_RED "Error :" RESET);
     return FAILURE;
   }
 
-  fstat(fd, &p->req_fil.st);
+  fstat(fd, &p->req_fil.st); // get the permision of the mode
 
-  printf("1.Normal\n2.Octet\n3.Netascii\nEnter the mode : ");
+  printf(PINK "1.Normal\n2.Octet\n3.Netascii\nEnter the mode : " RESET); // get the mode of reading
   scanf("%d", &choice);
-  switch (choice)
+  switch (choice) // choose the mode of reading
   {
   case 1:
     p->req_fil.mode = NORMAL;
@@ -61,97 +61,91 @@ int put(server_data *ser, packet *p)
     break;
 
   default:
-    printf("inalid choice\n");
+    printf(BRIGHT_RED "Inalid choice\n" RESET);
     return FAILURE;
   }
 
-  tim.tv_sec = 5; // set for 5 sec for the  delay to replay server
+  tim.tv_sec = 5;
   tim.tv_usec = 0;
 
-  setsockopt(ser->sock_fd, SOL_SOCKET, SO_RCVTIMEO, &tim, sizeof(tim));
+  setsockopt(ser->sock_fd, SOL_SOCKET, SO_RCVTIMEO, &tim, sizeof(tim)); // set the time for receive the msg
 
-  // request for the writing file
-  send(ser->sock_fd, p, sizeof(*p), 0);
+  send(ser->sock_fd, p, sizeof(*p), 0); // request the writing file
 
   ser->addr_size = sizeof(ser->sock_addr_in);
 
-  if (recv(ser->sock_fd, &ack, sizeof(ack), 0) < 0)
+  if (recv(ser->sock_fd, &ack, sizeof(ack), 0) < 0) // receive the ack msg
   {
     if (errno == EAGAIN || errno == EWOULDBLOCK)
     {
-      printf("Request timeout\n");
+      printf(BRIGHT_RED "\nRequest timeout\n" RESET);
     }
+    perror(BRIGHT_RED "error " RESET);
     return FAILURE;
   }
 
-  if (ack.oper_code == ACK && ack.ack.status == SUCCESS)
+  if (ack.oper_code == ACK && ack.ack.status == SUCCESS) // check the ack and status
   {
-    printf("Start Uploading\n");
+    print_line(5, 'u');
+    printf(BRIGHT_VIOLET "Start Uploading" RESET);
+    print_line(5, 'd');
   }
   else
   {
-    printf("reply code=%d status=%d\n", ack.oper_code, ack.ack.status);
-    printf("File not uploading\n");
+    printf(BRIGHT_RED "uploading Fail\n" RESET);
     return FAILURE;
   }
-  dp.oper_code = DATA;
+  dp.oper_code = DATA; // set the data as opcode
 
-  if (p->req_fil.mode == NORMAL)
+  if (p->req_fil.mode == NORMAL) // read as the normal mode
   {
-    block_no = 1, retries = 0, n;
+    block_no = 1, n;
     do
     {
-      n = read(fd, dp.data_pack.data, 512);
+      n = read(fd, dp.data_pack.data, 512); // read the 512 byte
       if (n < 0)
       {
-        perror("read : ");
+        perror(BRIGHT_RED "read : " RESET);
         break;
       }
       dp.data_pack.pack_no = block_no;
       dp.data_pack.n_byte = n;
 
-      if (send_data_to_server(ser, &dp, block_no) != SUCCESS)
+      if (send_data_to_server(ser, &dp, block_no) != SUCCESS) // send the data to the server
       {
-        printf("Uploading fail\n");
+        printf(BRIGHT_RED "Uploading fail\n" RESET);
         return FAILURE;
         break;
       }
-      if (n == 0)
-      {
-        printf("File uploaded succesfully\n");
-      }
+
       block_no++;
     } while (n > 0);
   }
-  else if (p->req_fil.mode == OCTET)
+  else if (p->req_fil.mode == OCTET) // read the octet mode
   {
-    block_no = 1, retries = 0, n;
+    block_no = 1, n;
     do
     {
-      n = read(fd, dp.data_pack.data, 1);
+      n = read(fd, dp.data_pack.data, 1); // read the 1 byte from the file
       if (n < 0)
       {
-        perror("read : ");
+        perror(BRIGHT_RED "read : " RESET);
         break;
       }
       dp.data_pack.pack_no = block_no;
       dp.data_pack.n_byte = n;
 
-      if (send_data_to_server(ser, &dp, block_no) != SUCCESS)
+      if (send_data_to_server(ser, &dp, block_no) != SUCCESS) // send to the server
       {
-        printf("Uploading fail\n");
+        printf(BRIGHT_RED "Uploading fail\n" RESET);
         break;
-      }
-      if (n == 0)
-      {
-        printf("File uploaded succesfully\n");
       }
       block_no++;
     } while (n > 0);
   }
-  else if (p->req_fil.mode == NETASCII)
+  else if (p->req_fil.mode == NETASCII) // read the netascii
   {
-    int block_no = 1, retries = 0, n;
+    int block_no = 1, n;
     do
     {
       // n = read(fd, dp.data_pack.data, 1);
@@ -159,7 +153,7 @@ int put(server_data *ser, packet *p)
       n = 0;
       int r_data;
       char ch;
-      while (n < 511 && read(fd, &ch, 1) == 1)
+      while (n < 511 && read(fd, &ch, 1) == 1) // read the 512 byte in the if newline before use the \r
       {
         if (ch == '\n')
         {
@@ -170,32 +164,35 @@ int put(server_data *ser, packet *p)
 
       if (n < 0)
       {
-        perror("read : ");
+        perror(BRIGHT_RED "read : " RESET);
         break;
       }
-
-      // dp.req_fil.mode = NETASCII;
       dp.data_pack.pack_no = block_no;
       dp.data_pack.n_byte = n;
 
-      if (send_data_to_server(ser, &dp, block_no) != SUCCESS)
+      if (send_data_to_server(ser, &dp, block_no) != SUCCESS) // send the data to the server
       {
-        printf("Transfer file fail\n");
+        printf(BRIGHT_RED "Transfer file fail\n" RESET);
         break;
       }
-      if (n == 0)
-      {
-        printf("File uploaded succesfully\n");
-      }
+
       block_no++;
     } while (n > 0);
   }
 
   print_line(5, 'u');
-  printf("File '%s' uploaded successfully", fname);
+  printf(BRIGHT_BLUE "File '%s' uploaded successfully", fname);
   print_line(5, 'd');
 
   close(fd);
 
   return SUCCESS;
 }
+
+/*
+ if (n == 0)
+      // {
+      //   printf("File uploaded succesfully\n");
+      // }
+
+*/
