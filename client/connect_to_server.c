@@ -78,11 +78,15 @@ int connect_to_server(server_data *serv, packet *p)
   serv->addr_size = sizeof(add);
   if (recv(serv->sock_fd, p, sizeof(struct packet), 0) < 0) // ack msg
   {
+    if (errno == ECONNREFUSED)
+    {
+      perror("error ");
+      connection_status = FAILURE;
+    }
     if (errno == EAGAIN || errno == EWOULDBLOCK)
     {
       printf(BRIGHT_RED "Request timeout\n" RESET);
     }
-    perror("error ");
     return FAILURE;
   }
 

@@ -132,7 +132,6 @@ int main(int argc, char *argv[])
     }
 
     sendto(serv.sock_fd, &pac, sizeof(pac), 0, (struct sockaddr *)&serv.client_addr_in, sizeof(serv.client_addr_in)); // send the ack pack
-    printf("data sent \n");
   }
 
   return SUCCESS;

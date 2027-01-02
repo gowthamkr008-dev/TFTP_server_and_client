@@ -1,5 +1,6 @@
 #include "common.h"
 
+extern int connection_status;
 int get(server_data *s, packet *p)
 {
 
@@ -49,11 +50,16 @@ int get(server_data *s, packet *p)
   int rec;
   if ((rec = recv(s->sock_fd, &ack, sizeof(ack), 0)) < 0) // ack msg receive
   {
+    if (errno == ECONNREFUSED)
+    {
+      perror("error ");
+      connection_status = NOT_CONNECTED;
+      return FAILURE;
+    }
     if (errno == EAGAIN || errno == EWOULDBLOCK)
     {
       printf(BRIGHT_RED "Request timeout\n" RESET);
     }
-    perror("error ");
     return FAILURE;
   }
 
@@ -81,8 +87,9 @@ int get(server_data *s, packet *p)
     {
       printf(BRIGHT_RED "Request timeout\n" RESET);
     }
-    else
+    else if (errno == ECONNREFUSED)
     {
+      connection_status = NOT_CONNECTED;
       perror(BRIGHT_RED "Error :" RESET);
     }
     return FAILURE;
@@ -134,6 +141,12 @@ int get(server_data *s, packet *p)
     send(s->sock_fd, &ack, sizeof(ack), 0);                 // send the ack
     if ((rec = recv(s->sock_fd, &dat, sizeof(dat), 0)) < 0) // data receive
     {
+      if (errno == ECONNREFUSED)
+      {
+        connection_status = NOT_CONNECTED;
+        perror("error ");
+        return FAILURE;
+      }
       if (++retries == 5) // retry upto the 5 times
       {
         printf(BRIGHT_RED "Request timeout\n" RESET);

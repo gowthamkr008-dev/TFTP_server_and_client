@@ -1,5 +1,7 @@
 #include "common.h"
 // upload to server
+
+extern int connection_status;
 static int send_data_to_server(server_data *ser, packet *pac, unsigned long int block_no)
 {
   packet ack;
@@ -17,6 +19,12 @@ static int send_data_to_server(server_data *ser, packet *pac, unsigned long int 
         return ack.ack.status == SUCCESS ? SUCCESS : FAILURE;
       }
     }
+  }
+  if (errno == ECONNREFUSED)
+  {
+    perror("error ");
+    connection_status = NOT_CONNECTED;
+    return FAILURE;
   }
   printf(BRIGHT_RED "No replay from server\n" RESET);
   return FAILURE;
@@ -80,7 +88,11 @@ int put(server_data *ser, packet *p)
     {
       printf(BRIGHT_RED "\nRequest timeout\n" RESET);
     }
-    perror(BRIGHT_RED "error " RESET);
+    else if (errno == ECONNREFUSED)
+    {
+      perror(BRIGHT_RED "error " RESET);
+      connection_status = NOT_CONNECTED;
+    }
     return FAILURE;
   }
 

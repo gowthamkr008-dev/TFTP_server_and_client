@@ -1,0 +1,19 @@
+total 304
+-rwxr-xr-x 1 gowtham gowtham  21512 Jan  2 06:40 a.out
+-rw-r--r-- 1 gowtham gowtham   5252 Jan  1 18:25 client.c
+-rw-r--r-- 1 gowtham gowtham   6184 Jan  2 06:40 client.o
+-rw-r--r-- 1 gowtham gowtham   2808 Jan  1 14:35 common.h
+-rw-r--r-- 1 gowtham gowtham   2308 Jan  1 18:29 connect_to_server.c
+-rw-r--r-- 1 gowtham gowtham   4216 Jan  2 06:40 connect_to_server.o
+-rw-r--r-- 1 gowtham gowtham 193607 Dec 21 09:55 file.zip
+-rw-r--r-- 1 gowtham gowtham   4990 Jan  1 18:54 get.c
+-rw-r--r-- 1 gowtham gowtham   5848 Jan  2 06:40 get.o
+-rw-r--r-- 1 gowtham gowtham    182 Dec 25 12:27 makefile
+-rw-r--r-- 1 gowtham gowtham    196 Jan  1 14:35 print_line.c
+-rw-r--r-- 1 gowtham gowtham   1664 Jan  2 06:40 print_line.o
+-rw-r--r-- 1 gowtham gowtham   4734 Jan  1 19:12 put.c
+-rw-r--r-- 1 gowtham gowtham   5600 Jan  2 06:40 put.o
+-rw-r--r-- 1 gowtham gowtham   1166 Jan  1 19:51 t.txt
+-rw-r--r-- 1 gowtham gowtham      0 Jan  2 06:52 test.txt
+-rw-r--r-- 1 gowtham gowtham   1130 Jan  1 19:15 testing_server.c
+-rw-r--r-- 1 gowtham gowtham   2608 Jan  2 06:40 testing_server.o

@@ -1,5 +1,5 @@
 #include "common.h"
-
+extern int connection_status;
 int testing_server(server_data *serv, packet *pack)
 {
   printf("\n");
@@ -27,12 +27,16 @@ int testing_server(server_data *serv, packet *pack)
   }
 
   int rec;
-  printf("ack \n");
+  // printf("ack \n");
 
   // , (struct sockaddr *)&serv->sock_addr_in, &serv->addr_size)
   if ((rec = recv(serv->sock_fd, pack, sizeof(*pack), 0)) < 0) // receive the ack msg
   {
-    perror(BRIGHT_RED "error " RESET);
+    if (errno == ECONNREFUSED)
+    {
+      perror(BRIGHT_RED "error " RESET);
+      connection_status = NOT_CONNECTED;
+    }
     return FAILURE;
   }
 

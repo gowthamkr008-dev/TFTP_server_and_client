@@ -1,0 +1,15 @@
+total 92
+-rwxr-xr-x 1 gowtham gowtham 21240 Jan  1 19:48 a.out
+-rw-r--r-- 1 gowtham gowtham  2129 Jan  1 14:48 common.h
+-rw-r--r-- 1 gowtham gowtham     0 Jan  1 19:49 f.txt
+-rw-r--r-- 1 gowtham gowtham   196 Dec 27 12:07 makefile
+-rw-r--r-- 1 gowtham gowtham  4611 Jan  1 19:29 rrq.c
+-rw-r--r-- 1 gowtham gowtham  5064 Jan  1 19:48 rrq.o
+-rw-r--r-- 1 gowtham gowtham  4304 Jan  1 19:49 server.c
+-rw-r--r-- 1 gowtham gowtham  4584 Jan  1 19:48 server.o
+-rw-r--r-- 1 gowtham gowtham  1166 Dec 29 16:38 t.txt
+-rw-r--r-- 1 gowtham gowtham  2496 Dec 28 20:49 testing_server.o
+-rw-r--r-- 1 gowtham gowtham   842 Jan  1 19:41 valid_argument.c
+-rw-r--r-- 1 gowtham gowtham  2312 Jan  1 19:48 valid_argument.o
+-rw-r--r-- 1 gowtham gowtham  3529 Jan  1 19:39 wrq.c
+-rw-r--r-- 1 gowtham gowtham  4360 Jan  1 19:48 wrq.o
